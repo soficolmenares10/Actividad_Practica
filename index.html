@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Control por Gestos</title>
+  <style>body{text-align:center;font-family:Arial;padding:20px;} #label{font-size:32px;margin:20px;}</style>
+</head>
+<body>
+  <h1>Control de Presentaciones con Gestos</h1>
+  <div id="webcam-container"></div>
+  <div id="label">Cargando...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <script>
+    const URL = "https://teachablemachine.withgoogle.com/models/YzefgVqj1/";
+
+    async function init() {
+      const model = await tmImage.load(URL + "model.json", URL + "metadata.json");
+      const webcam = new tmImage.Webcam(640, 480, true);
+      await webcam.setup(); await webcam.play();
+      document.getElementById("webcam-container").appendChild(webcam.canvas);
+      
+      const label = document.getElementById("label");
+
+      async function loop() {
+        webcam.update();
+        const predictions = await model.predict(webcam.canvas);
+        const best = predictions.reduce((a,b) => a.probability > b.probability ? a : b);
+        label.innerHTML = `${best.className} (${(best.probability*100).toFixed(1)}%)`;
+        window.requestAnimationFrame(loop);
+      }
+      loop();
+    }
+    init();
+  </script>
+</body>
+</html>
